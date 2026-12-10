@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a4cc2">
+<title>SURVION Team 13 - IoT Robot Control</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="logo" id="logo">
+      <!-- Ganti dengan logo tim: <img src="logo.png"> -->
+      <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+        <path d="M6 30c8-14 18-18 30-16-4 4-6 8-6 12 4 0 8 2 12 6-8 0-12-2-16-2-6 0-12 4-20 4z" fill="#7fd0ff"/>
+        <circle cx="33" cy="22" r="1.7" fill="#10265e"/>
+      </svg>
+    </div>
+    <div class="brand"><h1>SURVION</h1><p>TEAM 13 | IOT ROBOT CONTROL SYSTEM</p></div>
+    <div class="sp"></div>
+    <div class="pills">
+      <div class="pill bad" id="pBroker"><i></i><span>Broker Terputus</span></div>
+      <div class="pill wait" id="pFb"><i></i><span>Firebase Menunggu</span></div>
+      <div class="pill bad" id="pEsp"><i></i><span>ESP32 Offline</span></div>
+      <button class="pill ghost" id="btnGanti">⚙ Ganti</button>
+      <button class="pill ghost solid" id="btnFull">⛶ Layar Penuh</button>
+    </div>
+  </header>
+
+  <!-- ============ BARIS STATUS ============ -->
+  <section class="stats">
+    <div class="card stat">
+      <div class="lb">🌡 SUHU OBJEK</div>
+      <div class="val" id="vTemp">-- <small>°C</small></div>
+      <div class="sub" id="subTemp">Ambient -- °C</div>
+    </div>
+    <div class="card stat">
+      <div class="lb">🕒 WAKTU RTC</div>
+      <div class="val" id="vRtc">--:--:--</div>
+      <div class="sub" id="subRtc">ESP32 offline</div>
+    </div>
+    <div class="card stat">
+      <div class="lb">💾 SD CARD</div>
+      <div class="val" id="vSd">--</div>
+      <div class="sub" id="subSd">Menunggu data</div>
+    </div>
+    <div class="card stat btnbox" id="btnUnduh"><span>⬇ Unduh Data<br>(<b id="nData">0</b>)</span></div>
+    <div class="card stat btnbox emerg" id="btnEmerg"><span>⚠ Emergency<br>Stop</span></div>
+  </section>
+
+  <!-- ============ KONTROL ============ -->
+  <section class="main">
+
+    <!-- Kontrol motor -->
+    <div class="card">
+      <div class="hd"><h2>Kontrol Motor</h2><div class="pwm" id="pwmTxt">⚡ PWM 150 (59%)</div></div>
+      <div class="slrow">
+        <button class="sq" id="pwmMin">−</button>
+        <input type="range" id="sPwm" min="100" max="255" step="5" value="150">
+        <button class="sq" id="pwmPlus">+</button>
+      </div>
+      <div class="stack">
+        <div class="hold row" data-dir="MAJU"><span class="ic">▲</span>MAJU</div>
+        <div class="hold row" data-dir="MUNDUR"><span class="ic">▼</span>MUNDUR</div>
+      </div>
+    </div>
+
+    <!-- Grafik -->
+    <div class="card">
+      <div class="hd"><h2>📈 Grafik suhu terhadap waktu</h2><div class="cnt" id="cnt">0 data</div></div>
+      <div class="legend"><span><i style="background:#1e88e5"></i>Objek</span><span><i style="background:#10b981"></i>Ambient</span></div>
+      <div class="cw"><canvas id="chart"></canvas></div>
+    </div>
+
+    <!-- Belok -->
+    <div class="card">
+      <div class="hd"><h2>Belok Mobil</h2></div>
+      <div class="pair">
+        <div class="hold" data-dir="KIRI"><span class="ic">◀</span>KIRI</div>
+        <div class="hold" data-dir="KANAN"><span class="ic">▶</span>KANAN</div>
+      </div>
+    </div>
+
+    <!-- Capit -->
+    <div class="card">
+      <div class="hd"><h2 id="tCapit">Capit (90°)</h2></div>
+      <div class="pair">
+        <div class="hold" id="capBuka"><span class="ic">▲</span>BUKA</div>
+        <div class="hold" id="capTutup"><span class="ic">▼</span>TUTUP</div>
+      </div>
+    </div>
+
+    <!-- Serial monitor -->
+    <div class="card">
+      <div class="hd"><h2>🖥 Serial monitor ESP32</h2><button class="chipbtn" id="btnClr">Bersihkan</button></div>
+      <div class="term" id="term"></div>
+    </div>
+
+    <!-- Lengan -->
+    <div class="card">
+      <div class="hd"><h2 id="tLengan">Lengan (90°)</h2></div>
+      <div class="pair">
+        <div class="hold" id="lenNaik"><span class="ic">▲</span>NAIK</div>
+        <div class="hold" id="lenTurun"><span class="ic">▼</span>TURUN</div>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>SURVION TEAM 13 | IOT ROBOT CONTROL SYSTEM</footer>
+</div>
+
+<!-- ============ MENU GANTI: BROKER & NAMA MOBIL ============ -->
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <h3>⚙ Pengaturan Koneksi</h3>
+    <div class="mgrid">
+      <label>Nama Broker<input id="inBroker" placeholder="broker.hivemq.com" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label>Port WebSocket (WSS)<input id="inPort" inputmode="numeric" placeholder="8884" autocomplete="off"></label>
+      <label>Nama Mobil<input id="inMobil" placeholder="mobil_survion" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p class="note">Nama broker dan nama mobil harus sama dengan <b>MQTT_SERVER</b> dan <b>NAMA_MOBIL</b> di kode ESP32. Broker HiveMQ bersifat publik: pakai nama mobil yang sulit ditebak (mis. survion13_k7x2) agar robot tidak bisa dikendalikan orang lain.</p>
+    <div class="mact">
+      <button id="mReset">Default</button><span class="sp"></span>
+      <button id="mBatal">Batal</button><button class="primary" id="mSimpan">Simpan &amp; Sambung</button>
+    </div>
+  </div>
+</div>
+
+<!-- Library MQTT.js 5.16.1 (file lokal, tanpa CDN) -->
+<script src="mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
